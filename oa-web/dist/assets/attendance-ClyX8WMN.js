@@ -1,0 +1,1 @@
+import{r as t}from"./request-C_ANN05X.js";function c(){return t.post("/attendance/check-in")}function a(){return t.post("/attendance/check-out")}function r(){return t.get("/attendance/today")}function o(e){return t.get("/attendance/month",{params:e})}function d(e){return t.get("/attendance/record",{params:e})}export{o as a,d as b,c,a as d,r as g};

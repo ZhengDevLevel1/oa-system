@@ -1,0 +1,1 @@
+import{r as t}from"./request-C_ANN05X.js";function o(i){return t.get("/notification/list",{params:i})}function a(){return t.get("/notification/unread")}function r(i){return t.put(`/notification/read/${i}`)}function e(){return t.put("/notification/read-all")}export{o as a,r as b,a as g,e as r};

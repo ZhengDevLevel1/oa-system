@@ -1,0 +1,52 @@
+server:
+  port: 8080
+
+spring:
+  main:
+    web-application-type: reactive
+  application:
+    name: oa-gateway
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: redis
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+      config:
+        server-addr: localhost:8848
+        file-extension: yaml
+        import-check:
+          enabled: false
+    gateway:
+      routes:
+        - id: oa-auth
+          uri: lb://oa-auth
+          predicates:
+            - Path=/auth/**
+        - id: oa-user
+          uri: lb://oa-user
+          predicates:
+            - Path=/user/**,/dept/**,/company/**,/menu/**
+        - id: oa-attendance
+          uri: lb://oa-attendance
+          predicates:
+            - Path=/attendance/**
+        - id: oa-approval
+          uri: lb://oa-approval
+          predicates:
+            - Path=/approval/**
+        - id: oa-file
+          uri: lb://oa-file
+          predicates:
+            - Path=/file/**
+        - id: oa-notification
+          uri: lb://oa-notification
+          predicates:
+            - Path=/notification/**
+
+logging:
+  level:
+    com.oa: INFO

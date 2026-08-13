@@ -1,0 +1,1 @@
+import{H as t}from"./index-vehuK2ms.js";function c(){return t.post("/attendance/check-in")}function a(){return t.post("/attendance/check-out")}function o(){return t.get("/attendance/today")}function r(e){return t.get("/attendance/month",{params:e})}function d(e){return t.get("/attendance/record",{params:e})}export{r as a,d as b,c,a as d,o as g};

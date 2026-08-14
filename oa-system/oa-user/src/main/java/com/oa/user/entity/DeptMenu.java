@@ -11,4 +11,5 @@ import lombok.EqualsAndHashCode;
 public class DeptMenu extends BaseEntity {
     private Long deptId;
     private String menuCode;
+    private Long schemeId;
 }

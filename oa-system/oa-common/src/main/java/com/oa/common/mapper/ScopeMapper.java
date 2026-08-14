@@ -5,9 +5,10 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
+import java.util.Map;
 
 /**
- * 数据范围查询 Mapper (所有服务共享, 查询 sys_dept / sys_user 表)
+ * 数据范围查询 Mapper (所有服务共享, 查询 sys_dept / sys_user / sys_dept_menu_scope 表)
  */
 @Mapper
 public interface ScopeMapper {
@@ -56,4 +57,19 @@ public interface ScopeMapper {
      */
     @Select("SELECT dept_id FROM sys_user WHERE id = #{userId}")
     Long getDeptIdByUser(@Param("userId") Long userId);
+
+    /**
+     * 查询部门某菜单的数据范围目标 (从 sys_dept_menu_scope 表)
+     * 返回 targetType(dept/company) 和 targetId
+     */
+    @Select("SELECT target_type AS targetType, target_id AS targetId " +
+            "FROM sys_dept_menu_scope WHERE dept_id = #{deptId} AND menu_code = #{menuCode}")
+    List<Map<String, Object>> getScopeTargets(@Param("deptId") Long deptId, @Param("menuCode") String menuCode);
+
+    /**
+     * 查询多个部门ID下的所有用户ID (跨公司)
+     */
+    @Select("<script>SELECT id FROM sys_user WHERE status = 1 AND dept_id IN " +
+            "<foreach item='id' collection='deptIds' open='(' separator=',' close=')'>#{id}</foreach></script>")
+    List<Long> getUserIdsByDeptIdsNoCompany(@Param("deptIds") List<Long> deptIds);
 }

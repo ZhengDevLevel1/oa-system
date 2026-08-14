@@ -29,7 +29,7 @@ spring:
         - id: oa-user
           uri: lb://oa-user
           predicates:
-            - Path=/user/**,/dept/**,/company/**,/menu/**
+            - Path=/user/**,/dept/**,/company/**,/menu/**,/position/**,/menu-scheme/**,/scope-scheme/**,/dept-menu-scope/**
         - id: oa-attendance
           uri: lb://oa-attendance
           predicates:

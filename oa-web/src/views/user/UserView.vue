@@ -32,7 +32,7 @@
 
     <el-row :gutter="16">
       <!-- 部门树(筛选) -->
-      <el-col :span="5">
+      <el-col :xs="24" :sm="24" :md="7" :lg="6">
         <div class="page-container">
           <div class="section-header">
             <h3 class="section-title">部门</h3>
@@ -46,13 +46,14 @@
             node-key="id"
             default-expand-all
             highlight-current
+            class="dept-filter-tree"
             @node-click="handleDeptClick"
           />
         </div>
       </el-col>
 
       <!-- 用户列表 -->
-      <el-col :span="19">
+      <el-col :xs="24" :sm="24" :md="17" :lg="18">
         <div class="page-container">
           <div class="toolbar">
             <div class="toolbar-left">
@@ -67,26 +68,26 @@
             </div>
           </div>
 
-          <el-table :data="userList" stripe v-loading="loading">
-            <el-table-column prop="username" label="用户名" min-width="100" />
-            <el-table-column prop="realName" label="姓名" width="100" />
-            <el-table-column label="职位" width="100">
+          <el-table :data="userList" stripe v-loading="loading" table-layout="auto">
+            <el-table-column prop="username" label="用户名" min-width="1" show-overflow-tooltip />
+            <el-table-column prop="realName" label="姓名" min-width="1" show-overflow-tooltip />
+            <el-table-column label="职位" min-width="1" show-overflow-tooltip>
               <template #default="{ row }">
                 <el-tag size="small" :type="positionTagType(row.position)">
                   {{ positionLabel(row.position) }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="email" label="邮箱" min-width="160" />
-            <el-table-column prop="phone" label="手机号" width="120" />
-            <el-table-column label="状态" width="80">
+            <el-table-column prop="email" label="邮箱" min-width="1" show-overflow-tooltip />
+            <el-table-column prop="phone" label="手机号" min-width="1" />
+            <el-table-column label="状态" min-width="1">
               <template #default="{ row }">
                 <el-tag :type="row.status === 1 ? 'success' : 'info'" size="small">
                   {{ row.status === 1 ? '启用' : '禁用' }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column v-if="canWrite" label="操作" width="140" fixed="right">
+            <el-table-column v-if="canWrite" label="操作" width="100" fixed="right" align="center">
               <template #default="{ row }">
                 <el-button text type="primary" size="small" @click="showUserDialog(row)">编辑</el-button>
                 <el-button text type="danger" size="small" @click="handleDeleteUser(row)">删除</el-button>
@@ -125,10 +126,7 @@
         </el-form-item>
         <el-form-item label="职位" prop="position">
           <el-select v-model="userForm.position" placeholder="请选择职位" style="width:100%" @change="onPositionChange">
-            <el-option label="董事长" value="chairman" />
-            <el-option label="经理" value="manager" />
-            <el-option label="部门主管" value="dept_leader" />
-            <el-option label="部门员工" value="employee" />
+            <el-option v-for="p in positionList" :key="p.code" :label="p.name" :value="p.code" />
           </el-select>
         </el-form-item>
         <el-form-item label="所属部门" prop="deptId">
@@ -169,7 +167,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Plus } from '@element-plus/icons-vue'
 import { useUserStore, POSITION_LABELS } from '@/stores/user'
 import { getUserList, addUser, updateUser, deleteUser } from '@/api/user'
-import { getCompanyList, getDeptTree } from '@/api/org'
+import { getCompanyList, getDeptTree, getPositionList } from '@/api/org'
 
 const userStore = useUserStore()
 
@@ -184,12 +182,14 @@ const selectedDeptId = ref(null)
 const companyList = ref([])
 const currentCompanyId = ref(null)
 const deptTree = ref([])
+const positionList = ref([])
 
 // 写权限: 需user_manage菜单权限
 const canWrite = computed(() => userStore.hasMenu('user_manage'))
 
 function positionLabel(pos) {
-  return POSITION_LABELS[pos] || '-'
+  const p = positionList.value.find(p => p.code === pos)
+  return p ? p.name : (POSITION_LABELS[pos] || pos || '-')
 }
 function positionTagType(pos) {
   return { chairman: 'danger', manager: 'warning', dept_leader: 'success', employee: 'info' }[pos] || ''
@@ -259,6 +259,7 @@ async function fetchCompanies() {
   }
   if (currentCompanyId.value) {
     await fetchDeptTree()
+    await fetchPositions()
     await fetchUsers()
   }
 }
@@ -269,9 +270,15 @@ async function fetchDeptTree() {
   deptTree.value = res.data || []
 }
 
+async function fetchPositions() {
+  const res = await getPositionList(currentCompanyId.value)
+  positionList.value = res.data || []
+}
+
 function onCompanyChange() {
   selectedDeptId.value = null
   fetchDeptTree()
+  fetchPositions()
   fetchUsers()
 }
 
@@ -352,40 +359,27 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.page-title {
-  font-size: 22px;
-  color: #303133;
-  margin-bottom: 20px;
+/* 部门树节点完整显示，不截断 */
+.dept-filter-tree :deep(.el-tree-node__content) {
+  height: 36px;
 }
-.page-container {
-  background: #fff;
-  border-radius: 8px;
-  padding: 16px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+
+.dept-filter-tree :deep(.el-tree-node__label) {
+  white-space: nowrap;
+  overflow: visible;
 }
-.toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+
+/* 树节点悬停高亮 */
+.dept-filter-tree :deep(.el-tree-node__content:hover) {
+  background-color: var(--bg-hover);
 }
-.toolbar-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+
+.dept-filter-tree :deep(.el-tree-node.is-current > .el-tree-node__content) {
+  background-color: var(--brand-primary-light);
 }
-.label {
-  color: #606266;
-  font-size: 14px;
-}
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-.section-title {
-  font-size: 15px;
-  color: #303133;
-  margin: 0;
+
+/* 表格操作按钮组紧凑 */
+.user-management :deep(.el-table .el-button + .el-button) {
+  margin-left: 4px;
 }
 </style>

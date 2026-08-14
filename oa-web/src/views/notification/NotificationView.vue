@@ -6,12 +6,12 @@
       <!-- 发送通知 -->
       <el-tab-pane v-if="canSelf" label="发送通知" name="send">
         <div class="page-container">
+          <div class="form-center">
           <el-form
             ref="sendFormRef"
             :model="sendForm"
             :rules="sendRules"
             label-width="80px"
-            style="max-width: 680px"
           >
             <el-form-item label="目标范围" prop="targetType">
               <el-radio-group v-model="sendForm.targetType" @change="onTargetTypeChange">
@@ -70,6 +70,7 @@
               <el-button @click="resetSendForm">重置</el-button>
             </el-form-item>
           </el-form>
+          </div>
         </div>
       </el-tab-pane>
 
@@ -168,17 +169,17 @@
             </div>
           </div>
 
-          <el-table :data="manageList" stripe v-loading="manageLoading">
-            <el-table-column prop="title" label="标题" min-width="140" show-overflow-tooltip />
-            <el-table-column prop="content" label="内容" min-width="200" show-overflow-tooltip />
-            <el-table-column prop="senderName" label="发送人" width="110" />
-            <el-table-column label="目标" width="160">
+          <el-table :data="manageList" stripe v-loading="manageLoading" table-layout="auto">
+            <el-table-column prop="title" label="标题" min-width="1" show-overflow-tooltip />
+            <el-table-column prop="content" label="内容" min-width="1" show-overflow-tooltip />
+            <el-table-column prop="senderName" label="发送人" min-width="1" />
+            <el-table-column label="目标" min-width="1" show-overflow-tooltip>
               <template #default="{ row }">
                 {{ formatTarget(row) }}
               </template>
             </el-table-column>
-            <el-table-column prop="createTime" label="发送时间" width="170" />
-            <el-table-column label="操作" width="90" fixed="right">
+            <el-table-column prop="createTime" label="发送时间" min-width="1" />
+            <el-table-column label="操作" width="70" fixed="right" align="center">
               <template #default="{ row }">
                 <el-button type="danger" size="small" link @click="handleDelete(row)">删除</el-button>
               </template>
@@ -442,17 +443,18 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.page-title {
-  font-size: 22px;
-  color: #303133;
-  margin-bottom: 20px;
+.notification-tabs {
+  padding: 0 20px 20px;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-light);
 }
 
-.notification-tabs {
-  background: #fff;
-  border-radius: 8px;
-  padding: 16px 20px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+/* 发送通知表单居中，避免右侧大片留白 */
+.notification-tabs .form-center {
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .tab-badge {
@@ -460,54 +462,45 @@ onMounted(() => {
   margin-top: -2px;
 }
 
-.toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.toolbar-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
 .notif-item {
   cursor: pointer;
-  padding: 8px;
-  border-radius: 4px;
-  transition: background 0.2s;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  transition: all 0.2s;
+  border: 1px solid transparent;
 }
 
 .notif-item:hover {
-  background: #f5f7fa;
+  background: var(--bg-hover);
+  border-color: var(--border-light);
 }
 
 .notif-item.unread {
-  background: #ecf5ff;
+  background: var(--brand-primary-light);
+  border-color: rgba(21, 69, 124, 0.12);
 }
 
 .notif-item.unread:hover {
-  background: #d9ecff;
+  background: #dce8f7;
+  border-color: rgba(21, 69, 124, 0.2);
 }
 
 .notif-header {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .notif-title {
-  font-size: 15px;
-  color: #303133;
-  font-weight: 500;
+  font-size: 14px;
+  color: var(--text-primary);
+  font-weight: 600;
 }
 
 .notif-content {
   font-size: 13px;
-  color: #606266;
+  color: var(--text-regular);
   line-height: 1.6;
 }
 </style>

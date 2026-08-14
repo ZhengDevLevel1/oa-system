@@ -32,9 +32,9 @@ public class UserController {
             @RequestHeader(value = "X-User-DeptId", required = false) String deptIdHeader) {
 
         UserContextHolder.set(UserContextHolder.fromHeaders(userId, null, role, position, companyIdHeader, deptIdHeader));
-        DataScope scope = dataScopeHelper.computeScope(
-                UserContextHolder.getUserId(), role, position,
-                UserContextHolder.getCompanyId(), UserContextHolder.getDeptId());
+        DataScope scope = dataScopeHelper.computeScopeByMenu(
+                UserContextHolder.getUserId(), role, UserContextHolder.getDeptId(),
+                "user_manage", "user_view");
         // 超管可通过companyId参数选择查看不同公司
         if (scope.isAll() && companyId != null) {
             scope = com.oa.common.utils.DataScope.company(companyId);
@@ -58,9 +58,8 @@ public class UserController {
                             @RequestHeader(value = "X-User-CompanyId", required = false) String companyId,
                             @RequestHeader(value = "X-User-DeptId", required = false) String deptId) {
         UserContextHolder.set(UserContextHolder.fromHeaders(userId, null, role, position, companyId, deptId));
-        DataScope scope = dataScopeHelper.computeScope(
-                UserContextHolder.getUserId(), role, position,
-                UserContextHolder.getCompanyId(), UserContextHolder.getDeptId());
+        DataScope scope = dataScopeHelper.computeScopeByMenu(
+                UserContextHolder.getUserId(), role, UserContextHolder.getDeptId(), "user_manage");
         try {
             if (!scope.isAll() && !scope.isCompany() && !scope.isDeptList()) {
                 return Result.fail(403, "无权限管理用户");
@@ -80,9 +79,8 @@ public class UserController {
                                @RequestHeader(value = "X-User-CompanyId", required = false) String companyId,
                                @RequestHeader(value = "X-User-DeptId", required = false) String deptId) {
         UserContextHolder.set(UserContextHolder.fromHeaders(userId, null, role, position, companyId, deptId));
-        DataScope scope = dataScopeHelper.computeScope(
-                UserContextHolder.getUserId(), role, position,
-                UserContextHolder.getCompanyId(), UserContextHolder.getDeptId());
+        DataScope scope = dataScopeHelper.computeScopeByMenu(
+                UserContextHolder.getUserId(), role, UserContextHolder.getDeptId(), "user_manage");
         try {
             if (!userService.isInScope(user.getId(), scope)) {
                 return Result.fail(403, "无权限管理该用户(不在您的管理范围内)");
@@ -102,9 +100,8 @@ public class UserController {
                                @RequestHeader(value = "X-User-CompanyId", required = false) String companyId,
                                @RequestHeader(value = "X-User-DeptId", required = false) String deptId) {
         UserContextHolder.set(UserContextHolder.fromHeaders(userId, null, role, position, companyId, deptId));
-        DataScope scope = dataScopeHelper.computeScope(
-                UserContextHolder.getUserId(), role, position,
-                UserContextHolder.getCompanyId(), UserContextHolder.getDeptId());
+        DataScope scope = dataScopeHelper.computeScopeByMenu(
+                UserContextHolder.getUserId(), role, UserContextHolder.getDeptId(), "user_manage");
         try {
             if (!userService.isInScope(id, scope)) {
                 return Result.fail(403, "无权限删除该用户(不在您的管理范围内)");

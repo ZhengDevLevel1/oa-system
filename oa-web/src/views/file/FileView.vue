@@ -6,53 +6,54 @@
       <!-- ===== 发送文件 ===== -->
       <el-tab-pane v-if="canSelf" label="发送文件" name="send">
         <div class="page-container upload-section">
-          <div class="toolbar">
-            <h3 class="section-title">选择发送目标</h3>
-          </div>
-
-          <el-radio-group v-model="targetType" class="target-radio">
-            <el-radio value="dept">发送给部门</el-radio>
-            <el-radio value="company">发送给全公司</el-radio>
-          </el-radio-group>
-
-          <div v-if="targetType === 'dept'" class="target-dept">
-            <el-tree-select
-              v-model="targetDeptId"
-              :data="deptTree"
-              :props="{ label: 'name', value: 'id', children: 'children' }"
-              node-key="id"
-              placeholder="请选择部门"
-              clearable
-              check-strictly
-              style="width: 320px"
-            />
-          </div>
-
-          <el-upload
-            ref="uploadRef"
-            drag
-            multiple
-            :limit="10"
-            :auto-upload="false"
-            :on-change="handleFileChange"
-            :on-exceed="handleExceed"
-            :http-request="customUpload"
-            class="upload-area"
-          >
-            <el-icon class="upload-icon" :size="40"><Upload /></el-icon>
-            <div class="upload-text">
-              <span>拖拽文件到此处，或</span>
-              <em>点击选择</em>
-            </div>
-            <template #tip>
-              <div class="upload-tip">
-                支持上传 .doc, .docx, .pdf, .xls, .xlsx, .ppt, .pptx, .txt, .jpg, .png 等格式文件，单文件不超过 50MB
+          <div class="upload-grid">
+            <!-- 左：目标选择 -->
+            <div class="target-panel">
+              <h3 class="section-title">发送目标</h3>
+              <el-radio-group v-model="targetType" class="target-radio">
+                <el-radio value="dept">发送给部门</el-radio>
+                <el-radio value="company">发送给全公司</el-radio>
+              </el-radio-group>
+              <div v-if="targetType === 'dept'" class="target-dept">
+                <el-tree-select
+                  v-model="targetDeptId"
+                  :data="deptTree"
+                  :props="{ label: 'name', value: 'id', children: 'children' }"
+                  node-key="id"
+                  placeholder="请选择部门"
+                  clearable
+                  check-strictly
+                  style="width: 100%"
+                />
               </div>
-            </template>
-          </el-upload>
+              <div class="upload-actions">
+                <el-button type="primary" :loading="uploading" @click="submitUpload">开始上传</el-button>
+              </div>
+            </div>
 
-          <div class="upload-actions">
-            <el-button type="primary" :loading="uploading" @click="submitUpload">开始上传</el-button>
+            <!-- 右：拖拽上传 -->
+            <el-upload
+              ref="uploadRef"
+              drag
+              multiple
+              :limit="10"
+              :auto-upload="false"
+              :on-change="handleFileChange"
+              :on-exceed="handleExceed"
+              :http-request="customUpload"
+              class="upload-area"
+            >
+              <el-icon class="upload-icon" :size="40"><Upload /></el-icon>
+              <div class="upload-text">
+                <span>拖拽文件到此处，或</span>
+                <em>点击选择</em>
+              </div>
+              <template #tip>
+                <div class="upload-tip">
+                  支持上传 .doc, .docx, .pdf, .xls, .xlsx, .ppt, .pptx, .txt, .jpg, .png 等格式文件，单文件不超过 50MB
+                </div>
+              </template>
+            </el-upload>
           </div>
         </div>
       </el-tab-pane>
@@ -72,8 +73,8 @@
             />
           </div>
 
-          <el-table :data="receivedList" stripe v-loading="receivedLoading">
-            <el-table-column label="文件名" min-width="220">
+          <el-table :data="receivedList" stripe v-loading="receivedLoading" table-layout="auto">
+            <el-table-column label="文件名" min-width="1" show-overflow-tooltip>
               <template #default="{ row }">
                 <div class="file-info">
                   <el-icon :size="22" :color="getFileIconColor(row.filename)">
@@ -83,17 +84,17 @@
                 </div>
               </template>
             </el-table-column>
-            <el-table-column label="大小" width="100">
+            <el-table-column label="大小" min-width="1">
               <template #default="{ row }">{{ formatFileSize(row.size) }}</template>
             </el-table-column>
-            <el-table-column label="类型" width="90">
+            <el-table-column label="类型" min-width="1">
               <template #default="{ row }">{{ row.type || getFileExt(row.filename) }}</template>
             </el-table-column>
-            <el-table-column prop="senderName" label="发送人" width="120" />
-            <el-table-column label="发送时间" width="120">
+            <el-table-column prop="senderName" label="发送人" min-width="1" />
+            <el-table-column label="发送时间" min-width="1">
               <template #default="{ row }">{{ formatTime(row.createTime) }}</template>
             </el-table-column>
-            <el-table-column label="操作" width="100" fixed="right">
+            <el-table-column label="操作" width="80" fixed="right" align="center">
               <template #default="{ row }">
                 <el-button text type="primary" size="small" @click="handlePreview(row)">预览</el-button>
               </template>
@@ -116,7 +117,7 @@
       <el-tab-pane v-if="canManage" label="文件管理" name="manage">
         <div class="page-container">
           <div class="toolbar">
-            <h3 class="section-title">已发送文件（自己及下级）</h3>
+            <h3 class="section-title">已发送文件</h3>
             <el-input
               v-model="manageSearch"
               placeholder="搜索文件名"
@@ -127,8 +128,8 @@
             />
           </div>
 
-          <el-table :data="manageList" stripe v-loading="manageLoading">
-            <el-table-column label="文件名" min-width="220">
+          <el-table :data="manageList" stripe v-loading="manageLoading" table-layout="auto">
+            <el-table-column label="文件名" min-width="1" show-overflow-tooltip>
               <template #default="{ row }">
                 <div class="file-info">
                   <el-icon :size="22" :color="getFileIconColor(row.filename)">
@@ -138,17 +139,17 @@
                 </div>
               </template>
             </el-table-column>
-            <el-table-column label="大小" width="100">
+            <el-table-column label="大小" min-width="1">
               <template #default="{ row }">{{ formatFileSize(row.size) }}</template>
             </el-table-column>
-            <el-table-column prop="senderName" label="发送人" width="120" />
-            <el-table-column label="目标" width="160">
+            <el-table-column prop="senderName" label="发送人" min-width="1" />
+            <el-table-column label="目标" min-width="1" show-overflow-tooltip>
               <template #default="{ row }">{{ formatTarget(row) }}</template>
             </el-table-column>
-            <el-table-column label="发送时间" width="120">
+            <el-table-column label="发送时间" min-width="1">
               <template #default="{ row }">{{ formatTime(row.createTime) }}</template>
             </el-table-column>
-            <el-table-column label="操作" width="140" fixed="right">
+            <el-table-column label="操作" width="110" fixed="right" align="center">
               <template #default="{ row }">
                 <el-button text type="primary" size="small" @click="handlePreview(row)">预览</el-button>
                 <el-button text type="danger" size="small" @click="handleDelete(row)">删除</el-button>
@@ -461,77 +462,115 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.page-title {
-  font-size: 22px;
-  color: #303133;
-  margin-bottom: 20px;
+.upload-section {
+  padding: 24px;
 }
 
-.upload-section {
+.upload-grid {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 24px;
+  align-items: stretch;
+}
+
+@media (max-width: 992px) {
+  .upload-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.target-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
   padding: 20px;
+  background: var(--bg-hover);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-light);
+}
+
+.target-panel .section-title {
+  margin-bottom: 0;
+}
+
+.target-radio {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.target-dept {
+  width: 100%;
+}
+
+.upload-actions {
+  margin-top: auto;
+  text-align: right;
 }
 
 .upload-area {
   width: 100%;
-  margin-top: 16px;
+  min-height: 100%;
+}
+
+.upload-area :deep(.el-upload) {
+  width: 100%;
+  height: 100%;
+}
+
+.upload-area :deep(.el-upload-dragger) {
+  border: 2px dashed var(--border-base);
+  border-radius: var(--radius-lg);
+  padding: 40px 32px;
+  transition: border-color 0.2s;
+  background: var(--bg-hover);
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.upload-area :deep(.el-upload-dragger:hover) {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary-light);
 }
 
 .upload-icon {
-  margin-bottom: 8px;
+  color: var(--brand-primary);
+  margin-bottom: 12px;
 }
 
 .upload-text {
-  color: #606266;
+  color: var(--text-regular);
   font-size: 14px;
 }
 
 .upload-text em {
-  color: #409eff;
+  color: var(--brand-primary);
   font-style: normal;
   margin-left: 4px;
+  font-weight: 500;
 }
 
 .upload-tip {
+  color: var(--text-secondary);
   font-size: 12px;
-  color: #909399;
-  margin-top: 4px;
-}
-
-.target-radio {
   margin-top: 8px;
-}
-
-.target-dept {
-  margin-top: 12px;
-}
-
-.upload-actions {
-  margin-top: 16px;
-  text-align: right;
-}
-
-.toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-
-.section-title {
-  font-size: 16px;
-  color: #303133;
-  margin: 0;
 }
 
 .file-info {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .file-name {
-  color: #303133;
-  font-size: 14px;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
 }
 
 :deep(.el-button) {

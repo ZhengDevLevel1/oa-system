@@ -7,60 +7,62 @@
       <!-- 发起审批 -->
       <el-tab-pane v-if="hasSelf" label="发起审批" name="create">
         <div class="page-container">
-          <el-form ref="createFormRef" :model="createForm" :rules="createRules" label-width="80px">
-            <el-form-item label="审批类型" prop="type">
-              <el-select v-model="createForm.type" placeholder="请选择审批类型" style="width: 100%">
-                <el-option label="请假" value="LEAVE" />
-                <el-option label="报销" value="REIMBURSEMENT" />
-                <el-option label="出差" value="BUSINESS_TRIP" />
-                <el-option label="加班" value="OVERTIME" />
-                <el-option label="其他" value="OTHER" />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="标题" prop="title">
-              <el-input v-model="createForm.title" placeholder="请输入审批标题" />
-            </el-form-item>
-            <el-form-item label="内容" prop="content">
-              <el-input
-                v-model="createForm.content"
-                type="textarea"
-                :rows="4"
-                placeholder="请输入审批内容"
-              />
-            </el-form-item>
-            <el-form-item>
-              <el-button type="primary" @click="handleCreate" :loading="creating">
-                提交审批
-              </el-button>
-              <el-button @click="resetCreateForm">重置</el-button>
-            </el-form-item>
-          </el-form>
+          <div class="form-center">
+            <el-form ref="createFormRef" :model="createForm" :rules="createRules" label-width="80px">
+              <el-form-item label="审批类型" prop="type">
+                <el-select v-model="createForm.type" placeholder="请选择审批类型" style="width: 100%">
+                  <el-option label="请假" value="LEAVE" />
+                  <el-option label="报销" value="REIMBURSEMENT" />
+                  <el-option label="出差" value="BUSINESS_TRIP" />
+                  <el-option label="加班" value="OVERTIME" />
+                  <el-option label="其他" value="OTHER" />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="标题" prop="title">
+                <el-input v-model="createForm.title" placeholder="请输入审批标题" />
+              </el-form-item>
+              <el-form-item label="内容" prop="content">
+                <el-input
+                  v-model="createForm.content"
+                  type="textarea"
+                  :rows="4"
+                  placeholder="请输入审批内容"
+                />
+              </el-form-item>
+              <el-form-item>
+                <el-button type="primary" @click="handleCreate" :loading="creating">
+                  提交审批
+                </el-button>
+                <el-button @click="resetCreateForm">重置</el-button>
+              </el-form-item>
+            </el-form>
+          </div>
         </div>
       </el-tab-pane>
 
       <!-- 我的申请 -->
       <el-tab-pane v-if="hasSelf" label="我的申请" name="my">
         <div class="page-container">
-          <el-table :data="myApprovals" stripe v-loading="myLoading">
-            <el-table-column prop="title" label="标题" min-width="140" show-overflow-tooltip />
-            <el-table-column prop="type" label="类型" width="100">
+          <el-table :data="myApprovals" stripe v-loading="myLoading" table-layout="auto">
+            <el-table-column prop="title" label="标题" min-width="1" show-overflow-tooltip />
+            <el-table-column prop="type" label="类型" min-width="1">
               <template #default="{ row }">
                 <el-tag>{{ typeMap[row.type] || row.type }}</el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="status" label="状态" width="100">
+            <el-table-column prop="status" label="状态" min-width="1">
               <template #default="{ row }">
                 <el-tag :type="statusTypeMap[row.status] || 'info'">
                   {{ statusMap[row.status] || row.status }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="createTime" label="申请时间" width="120">
+            <el-table-column prop="createTime" label="申请时间" min-width="1">
               <template #default="{ row }">
                 {{ row.createTime?.substring(0, 10) }}
               </template>
             </el-table-column>
-            <el-table-column label="操作" width="80">
+            <el-table-column label="操作" width="70" fixed="right" align="center">
               <template #default="{ row }">
                 <el-button text type="primary" size="small" @click="showDetail(row, 'self')">详情</el-button>
               </template>
@@ -81,20 +83,20 @@
       <!-- 待审批 -->
       <el-tab-pane v-if="hasSelf" label="待审批" name="pending">
         <div class="page-container">
-          <el-table :data="pendingApprovals" stripe v-loading="pendingLoading">
-            <el-table-column prop="title" label="标题" min-width="140" show-overflow-tooltip />
-            <el-table-column prop="type" label="类型" width="100">
+          <el-table :data="pendingApprovals" stripe v-loading="pendingLoading" table-layout="auto">
+            <el-table-column prop="title" label="标题" min-width="1" show-overflow-tooltip />
+            <el-table-column prop="type" label="类型" min-width="1">
               <template #default="{ row }">
                 <el-tag>{{ typeMap[row.type] || row.type }}</el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="applicantName" label="申请人" width="100" />
-            <el-table-column prop="createTime" label="申请时间" width="120">
+            <el-table-column prop="applicantName" label="申请人" min-width="1" />
+            <el-table-column prop="createTime" label="申请时间" min-width="1">
               <template #default="{ row }">
                 {{ row.createTime?.substring(0, 10) }}
               </template>
             </el-table-column>
-            <el-table-column label="操作" width="160">
+            <el-table-column label="操作" width="130" fixed="right" align="center">
               <template #default="{ row }">
                 <el-button text type="success" size="small" @click="handleApprove(row, 'pending')">通过</el-button>
                 <el-button text type="danger" size="small" @click="handleReject(row, 'pending')">驳回</el-button>
@@ -136,28 +138,28 @@
               style="width: 220px"
             />
           </div>
-          <el-table :data="filteredManageApprovals" stripe v-loading="manageLoading">
-            <el-table-column prop="title" label="标题" min-width="140" show-overflow-tooltip />
-            <el-table-column prop="type" label="类型" width="100">
+          <el-table :data="filteredManageApprovals" stripe v-loading="manageLoading" table-layout="auto">
+            <el-table-column prop="title" label="标题" min-width="1" show-overflow-tooltip />
+            <el-table-column prop="type" label="类型" min-width="1">
               <template #default="{ row }">
                 <el-tag>{{ typeMap[row.type] || row.type }}</el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="applicantName" label="申请人" width="100" />
-            <el-table-column prop="status" label="状态" width="100">
+            <el-table-column prop="applicantName" label="申请人" min-width="1" />
+            <el-table-column prop="status" label="状态" min-width="1">
               <template #default="{ row }">
                 <el-tag :type="statusTypeMap[row.status] || 'info'">
                   {{ statusMap[row.status] || row.status }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="createTime" label="申请时间" width="120">
+            <el-table-column prop="createTime" label="申请时间" min-width="1">
               <template #default="{ row }">
                 {{ row.createTime?.substring(0, 10) }}
               </template>
             </el-table-column>
-            <el-table-column prop="opinion" label="审批意见" min-width="120" show-overflow-tooltip />
-            <el-table-column label="操作" width="220" fixed="right">
+            <el-table-column prop="opinion" label="审批意见" min-width="1" show-overflow-tooltip />
+            <el-table-column label="操作" width="170" fixed="right" align="center">
               <template #default="{ row }">
                 <el-button text type="primary" size="small" @click="showDetail(row, 'manage')">详情</el-button>
                 <template v-if="row.status === 0">
@@ -436,52 +438,54 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.page-title {
-  font-size: 22px;
-  color: #303133;
-  margin-bottom: 20px;
-}
-
 .approval-tabs {
-  background: #fff;
-  border-radius: 8px;
-  padding: 16px 20px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  padding: 0 20px 20px;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-light);
 }
 
-.toolbar {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 16px;
-  align-items: center;
+/* 发起审批表单居中，避免右侧大片留白 */
+.approval-tabs .form-center {
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .detail-content {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .detail-item {
   display: flex;
   gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.detail-item:last-child {
+  border-bottom: none;
 }
 
 .detail-label {
-  color: #909399;
+  color: var(--text-secondary);
   min-width: 80px;
+  font-size: 13px;
   flex-shrink: 0;
 }
 
 .detail-value {
-  color: #303133;
+  color: var(--text-primary);
+  font-weight: 500;
   flex: 1;
 }
 
 .detail-content-item .detail-value {
-  background: #f5f7fa;
-  padding: 8px;
-  border-radius: 4px;
+  background: var(--bg-hover);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
   line-height: 1.6;
 }
 </style>

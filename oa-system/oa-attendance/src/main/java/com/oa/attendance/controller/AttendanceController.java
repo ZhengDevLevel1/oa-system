@@ -87,9 +87,9 @@ public class AttendanceController {
             @RequestHeader(value = "X-User-DeptId", required = false) String deptId) {
 
         UserContextHolder.set(UserContextHolder.fromHeaders(userId, null, role, position, companyId, deptId));
-        DataScope scope = dataScopeHelper.computeScope(
-                UserContextHolder.getUserId(), role, position,
-                UserContextHolder.getCompanyId(), UserContextHolder.getDeptId());
+        DataScope scope = dataScopeHelper.computeScopeByMenu(
+                UserContextHolder.getUserId(), role, UserContextHolder.getDeptId(),
+                "attendance_manage", "attendance_self");
         try {
             LocalDate start = startDate != null ? LocalDate.parse(startDate) : null;
             LocalDate end = endDate != null ? LocalDate.parse(endDate) : null;
@@ -115,9 +115,9 @@ public class AttendanceController {
             @RequestHeader(value = "X-User-DeptId", required = false) String deptId) {
 
         UserContextHolder.set(UserContextHolder.fromHeaders(currentUserId, null, role, position, companyId, deptId));
-        DataScope scope = dataScopeHelper.computeScope(
-                UserContextHolder.getUserId(), role, position,
-                UserContextHolder.getCompanyId(), UserContextHolder.getDeptId());
+        DataScope scope = dataScopeHelper.computeScopeByMenu(
+                UserContextHolder.getUserId(), role, UserContextHolder.getDeptId(),
+                "attendance_manage", "attendance_self");
         try {
             if (!attendanceService.isUserInScope(userId, scope)) {
                 return Result.fail(403, "无权限查看该用户考勤(不在您的管理范围内)");

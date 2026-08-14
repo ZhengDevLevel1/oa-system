@@ -133,7 +133,7 @@ public class NotificationController {
             return Result.fail("缺少用户信息");
         }
 
-        DataScope scope = dataScopeHelper.computeScope(uid, role, position, companyIdd, deptIdd);
+        DataScope scope = dataScopeHelper.computeScopeByMenu(uid, role, deptIdd, "notification_manage");
         return Result.ok(notificationService.listManage(uid, scope, keyword, page, size));
     }
 
@@ -155,7 +155,7 @@ public class NotificationController {
             return Result.fail("缺少用户信息");
         }
 
-        DataScope scope = dataScopeHelper.computeScope(uid, role, position, companyIdd, deptIdd);
+        DataScope scope = dataScopeHelper.computeScopeByMenu(uid, role, deptIdd, "notification_manage");
         try {
             notificationService.deleteNotification(id, uid, scope);
             return Result.ok();

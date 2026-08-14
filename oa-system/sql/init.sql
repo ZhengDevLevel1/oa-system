@@ -86,10 +86,113 @@ CREATE TABLE IF NOT EXISTS sys_dept_menu (
     id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键',
     dept_id BIGINT NOT NULL COMMENT '部门ID',
     menu_code VARCHAR(50) NOT NULL COMMENT '菜单编码',
+    scheme_id BIGINT COMMENT '菜单方案ID(NULL=手动选择)',
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     UNIQUE KEY uk_dept_menu (dept_id, menu_code),
     INDEX idx_dept_id (dept_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='部门菜单授权表';
+
+-- ============================================
+-- 职位表 (可自定义职位, 关联公司)
+-- ============================================
+CREATE TABLE IF NOT EXISTS sys_position (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键',
+    company_id BIGINT COMMENT '所属公司ID(NULL=全局系统职位)',
+    name VARCHAR(50) NOT NULL COMMENT '职位名称',
+    code VARCHAR(50) NOT NULL COMMENT '职位编码',
+    sort_order INT DEFAULT 0 COMMENT '排序',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    INDEX idx_company (company_id),
+    INDEX idx_code (code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='职位表';
+
+-- ============================================
+-- 部门菜单数据范围表 (每个部门每个菜单可查看/管理的目标部门或公司)
+--   target_type: dept=指定部门 company=指定公司
+--   target_id:   部门ID 或 公司ID
+-- ============================================
+CREATE TABLE IF NOT EXISTS sys_dept_menu_scope (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键',
+    dept_id BIGINT NOT NULL COMMENT '授权部门ID',
+    menu_code VARCHAR(50) NOT NULL COMMENT '菜单编码',
+    target_type VARCHAR(20) NOT NULL COMMENT '目标类型: dept=部门 company=公司',
+    target_id BIGINT NOT NULL COMMENT '目标ID(部门ID或公司ID)',
+    scheme_id BIGINT COMMENT '数据范围方案ID(NULL=手动选择)',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    INDEX idx_dept_menu (dept_id, menu_code),
+    INDEX idx_target (target_type, target_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='部门菜单数据范围表';
+
+-- ============================================
+-- 菜单方案表 (预设菜单组合, 部门可一键应用)
+-- ============================================
+CREATE TABLE IF NOT EXISTS sys_menu_scheme (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键',
+    name VARCHAR(100) NOT NULL COMMENT '方案名称',
+    description VARCHAR(500) COMMENT '方案描述',
+    company_id BIGINT COMMENT '所属公司ID(NULL=全局)',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    INDEX idx_company (company_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='菜单方案表';
+
+-- ============================================
+-- 菜单方案明细表 (方案 -> 菜单 多对多, 每个菜单可关联数据范围方案)
+-- ============================================
+CREATE TABLE IF NOT EXISTS sys_menu_scheme_item (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键',
+    scheme_id BIGINT NOT NULL COMMENT '方案ID',
+    menu_code VARCHAR(50) NOT NULL COMMENT '菜单编码',
+    scope_scheme_id BIGINT COMMENT '关联的数据范围方案ID(NULL=未用范围方案或使用直接选择)',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    UNIQUE KEY uk_scheme_menu (scheme_id, menu_code),
+    INDEX idx_scheme_id (scheme_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='菜单方案明细表';
+
+-- ============================================
+-- 菜单方案-菜单-数据范围目标表 (菜单方案中每个菜单的直接目标选择,部门/公司)
+-- ============================================
+CREATE TABLE IF NOT EXISTS sys_menu_scheme_item_scope_target (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键',
+    scheme_id BIGINT NOT NULL COMMENT '菜单方案ID',
+    menu_code VARCHAR(50) NOT NULL COMMENT '菜单编码',
+    target_type VARCHAR(20) NOT NULL COMMENT '目标类型: dept=部门 company=公司',
+    target_id BIGINT NOT NULL COMMENT '目标ID(部门ID或公司ID)',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    INDEX idx_scheme_menu (scheme_id, menu_code),
+    INDEX idx_target (target_type, target_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='菜单方案菜单数据范围目标表';
+
+-- ============================================
+-- 数据范围方案表 (预设数据范围目标组合)
+-- ============================================
+CREATE TABLE IF NOT EXISTS sys_scope_scheme (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键',
+    name VARCHAR(100) NOT NULL COMMENT '方案名称',
+    description VARCHAR(500) COMMENT '方案描述',
+    company_id BIGINT COMMENT '所属公司ID(NULL=全局)',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    INDEX idx_company (company_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='数据范围方案表';
+
+-- ============================================
+-- 数据范围方案明细表 (方案 -> 目标部门/公司 多对多)
+-- ============================================
+CREATE TABLE IF NOT EXISTS sys_scope_scheme_item (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键',
+    scheme_id BIGINT NOT NULL COMMENT '方案ID',
+    target_type VARCHAR(20) NOT NULL COMMENT '目标类型: dept=部门 company=公司',
+    target_id BIGINT NOT NULL COMMENT '目标ID(部门ID或公司ID)',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    INDEX idx_scheme_id (scheme_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='数据范围方案明细表';
 
 -- ============================================
 -- 考勤记录表 (新增 company_id, dept_id 用于数据范围过滤)
@@ -165,6 +268,7 @@ CREATE TABLE IF NOT EXISTS file_delivery (
     file_id BIGINT NOT NULL COMMENT '文件ID',
     receiver_id BIGINT NOT NULL COMMENT '接收者ID',
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     UNIQUE KEY uk_file_receiver (file_id, receiver_id),
     INDEX idx_receiver (receiver_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='文件送达表';
@@ -201,6 +305,7 @@ CREATE TABLE IF NOT EXISTS msg_notification_delivery (
     receiver_id BIGINT NOT NULL COMMENT '接收者ID',
     is_read TINYINT DEFAULT 0 COMMENT '0=未读 1=已读',
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     UNIQUE KEY uk_notif_receiver (notification_id, receiver_id),
     INDEX idx_receiver (receiver_id),
     INDEX idx_receiver_read (receiver_id, is_read)
@@ -209,6 +314,13 @@ CREATE TABLE IF NOT EXISTS msg_notification_delivery (
 -- ============================================
 -- 初始化数据
 -- ============================================
+
+-- 职位 (系统内置)
+INSERT INTO sys_position (id, company_id, name, code, sort_order) VALUES
+(1, NULL, '董事长',     'chairman',    1),
+(2, NULL, '经理',       'manager',     2),
+(3, NULL, '部门主管',   'dept_leader', 3),
+(4, NULL, '部门员工',   'employee',    4);
 
 -- 公司
 INSERT INTO sys_company (id, name, code, sort_order) VALUES
@@ -277,3 +389,33 @@ INSERT INTO sys_user (username, password, real_name, company_id, dept_id, role, 
 -- ALTER TABLE file_document ADD COLUMN target_id BIGINT COMMENT '目标ID' AFTER target_type;
 -- ALTER TABLE file_document ADD COLUMN is_deleted TINYINT DEFAULT 0 COMMENT '是否删除' AFTER target_id;
 -- (file_delivery / msg_notification_delivery 为新表, 直接执行上面的 CREATE TABLE)
+--
+-- BaseEntity update_time 字段补全 (实体继承 BaseEntity 但表缺少 update_time):
+-- 幂等写法: 列不存在时才添加, 重复执行不会报错
+SET @col := (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'sys_dept_menu' AND COLUMN_NAME = 'update_time');
+SET @sql := IF(@col = 0, 'ALTER TABLE sys_dept_menu ADD COLUMN update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT ''更新时间'' AFTER create_time', 'SELECT ''sys_dept_menu.update_time 已存在'' AS msg');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @col := (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'file_delivery' AND COLUMN_NAME = 'update_time');
+SET @sql := IF(@col = 0, 'ALTER TABLE file_delivery ADD COLUMN update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT ''更新时间'' AFTER create_time', 'SELECT ''file_delivery.update_time 已存在'' AS msg');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @col := (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'msg_notification_delivery' AND COLUMN_NAME = 'update_time');
+SET @sql := IF(@col = 0, 'ALTER TABLE msg_notification_delivery ADD COLUMN update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT ''更新时间'' AFTER create_time', 'SELECT ''msg_notification_delivery.update_time 已存在'' AS msg');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+-- Phase 3: 职位管理 + 菜单方案 + 数据范围方案
+SET @col := (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'sys_dept_menu' AND COLUMN_NAME = 'scheme_id');
+SET @sql := IF(@col = 0, 'ALTER TABLE sys_dept_menu ADD COLUMN scheme_id BIGINT COMMENT ''菜单方案ID(NULL=手动选择)'' AFTER menu_code', 'SELECT ''sys_dept_menu.scheme_id 已存在'' AS msg');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+-- sys_position / sys_dept_menu_scope / sys_menu_scheme / sys_menu_scheme_item / sys_scope_scheme / sys_scope_scheme_item 为新表, 直接执行上面的 CREATE TABLE
+-- 初始化系统内置职位:
+-- INSERT INTO sys_position (id, company_id, name, code, sort_order) VALUES
+-- (1, NULL, '董事长', 'chairman', 1), (2, NULL, '经理', 'manager', 2),
+-- (3, NULL, '部门主管', 'dept_leader', 3), (4, NULL, '部门员工', 'employee', 4);
+
+-- Phase 4: 菜单方案支持数据范围(方案引用或直接选择)
+SET @col := (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'sys_menu_scheme_item' AND COLUMN_NAME = 'scope_scheme_id');
+SET @sql := IF(@col = 0, 'ALTER TABLE sys_menu_scheme_item ADD COLUMN scope_scheme_id BIGINT COMMENT ''关联的数据范围方案ID'' AFTER menu_code', 'SELECT ''sys_menu_scheme_item.scope_scheme_id 已存在'' AS msg');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+-- sys_menu_scheme_item_scope_target 为新表, 直接执行上面的 CREATE TABLE

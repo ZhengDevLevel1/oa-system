@@ -10,7 +10,7 @@
           <el-col :span="8">
             <div class="page-container check-card">
               <div class="check-header">
-                <el-icon :size="40" color="#1890ff"><Clock /></el-icon>
+                <el-icon :size="40" color="var(--brand-primary)"><Clock /></el-icon>
                 <h3>今日打卡</h3>
               </div>
               <div class="check-time">
@@ -70,18 +70,18 @@
             </div>
           </div>
 
-          <el-table :data="recordList" stripe v-loading="loading">
-            <el-table-column prop="date" label="日期" width="120" />
-            <el-table-column prop="checkInTime" label="签到时间" width="140" />
-            <el-table-column prop="checkOutTime" label="签退时间" width="140" />
-            <el-table-column prop="status" label="状态" width="100">
+          <el-table :data="recordList" stripe v-loading="loading" table-layout="auto">
+            <el-table-column prop="date" label="日期" min-width="1" />
+            <el-table-column prop="checkInTime" label="签到时间" min-width="1" />
+            <el-table-column prop="checkOutTime" label="签退时间" min-width="1" />
+            <el-table-column prop="status" label="状态" min-width="1">
               <template #default="{ row }">
                 <el-tag :type="row.status === 'NORMAL' ? 'success' : 'warning'" size="small">
                   {{ row.status === 'NORMAL' ? '正常' : '异常' }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="remark" label="备注" min-width="160" show-overflow-tooltip />
+            <el-table-column prop="remark" label="备注" min-width="1" show-overflow-tooltip />
           </el-table>
 
           <el-pagination
@@ -122,21 +122,21 @@
             </div>
           </div>
 
-          <el-table :data="manageList" stripe v-loading="manageLoading" @row-click="openDetail">
-            <el-table-column prop="userName" label="姓名" width="120" />
-            <el-table-column prop="checkDate" label="日期" width="120" />
-            <el-table-column prop="checkInTime" label="签到时间" width="140" />
-            <el-table-column prop="checkOutTime" label="签退时间" width="140" />
-            <el-table-column prop="status" label="状态" width="100">
+          <el-table :data="manageList" stripe v-loading="manageLoading" @row-click="openDetail" table-layout="auto">
+            <el-table-column prop="userName" label="姓名" min-width="1" />
+            <el-table-column prop="checkDate" label="日期" min-width="1" />
+            <el-table-column prop="checkInTime" label="签到时间" min-width="1" />
+            <el-table-column prop="checkOutTime" label="签退时间" min-width="1" />
+            <el-table-column prop="status" label="状态" min-width="1">
               <template #default="{ row }">
                 <el-tag :type="getStatusType(row.status)" size="small">
                   {{ getStatusLabel(row.status) }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column label="操作" width="120" align="center">
+            <el-table-column label="操作" width="80" align="center" fixed="right">
               <template #default="{ row }">
-                <el-button type="primary" link size="small" @click.stop="openDetail(row)">查看详情</el-button>
+                <el-button type="primary" link size="small" @click.stop="openDetail(row)">详情</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -167,11 +167,11 @@
           @change="fetchDetail"
         />
       </div>
-      <el-table :data="detailList" stripe v-loading="detailLoading" max-height="420">
-        <el-table-column prop="checkDate" label="日期" width="120" />
-        <el-table-column prop="checkInTime" label="签到时间" width="140" />
-        <el-table-column prop="checkOutTime" label="签退时间" width="140" />
-        <el-table-column prop="status" label="状态" width="100">
+      <el-table :data="detailList" stripe v-loading="detailLoading" max-height="420" table-layout="auto">
+        <el-table-column prop="checkDate" label="日期" min-width="1" />
+        <el-table-column prop="checkInTime" label="签到时间" min-width="1" />
+        <el-table-column prop="checkOutTime" label="签退时间" min-width="1" />
+        <el-table-column prop="status" label="状态" min-width="1">
           <template #default="{ row }">
             <el-tag :type="getStatusType(row.status)" size="small">
               {{ getStatusLabel(row.status) }}
@@ -225,10 +225,10 @@ const pageSize = ref(10)
 const dateRange = ref([])
 
 const monthStats = ref([
-  { label: '正常出勤', value: 0, color: '#52c41a' },
-  { label: '迟到', value: 0, color: '#fa8c16' },
-  { label: '早退', value: 0, color: '#faad14' },
-  { label: '缺勤', value: 0, color: '#ff4d4f' }
+  { label: '正常出勤', value: 0, color: '#1a8a5a' },
+  { label: '迟到', value: 0, color: '#c8801f' },
+  { label: '早退', value: 0, color: '#d4a017' },
+  { label: '缺勤', value: 0, color: '#c0392b' }
 ])
 
 async function handleCheckIn() {
@@ -424,49 +424,72 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.page-title {
-  font-size: 22px;
-  color: #303133;
-  margin-bottom: 20px;
-}
-
 .check-row {
   margin-bottom: 0;
 }
 
 .check-card {
   text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.check-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--brand-primary), var(--brand-primary-hover));
 }
 
 .check-header {
   margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.check-header .el-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-lg);
+  background: var(--brand-primary-light);
+  color: var(--brand-primary);
 }
 
 .check-header h3 {
-  margin-top: 8px;
-  font-size: 18px;
-  color: #303133;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0.2px;
 }
 
 .check-time {
   display: flex;
   justify-content: space-between;
-  padding: 10px 0;
-  border-bottom: 1px solid #f0f0f0;
+  align-items: center;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--border-light);
 }
 
 .time-label {
-  color: #909399;
+  font-size: 13px;
+  color: var(--text-secondary);
 }
 
 .time-value {
-  color: #303133;
-  font-weight: 500;
+  color: var(--text-primary);
+  font-weight: 600;
   font-size: 16px;
+  letter-spacing: 0.3px;
 }
 
 .check-status {
-  margin: 16px 0;
+  margin: 20px 0 18px;
 }
 
 .check-actions {
@@ -475,19 +498,13 @@ onMounted(() => {
   justify-content: center;
 }
 
-.section-title {
-  font-size: 16px;
-  color: #303133;
-  margin-bottom: 16px;
-}
-
 .month-stats {
   text-align: center;
 }
 
 .stat-item {
-  padding: 16px 0;
-  border-right: 1px solid #f0f0f0;
+  padding: 18px 0;
+  border-right: 1px solid var(--border-light);
 }
 
 .stat-item:last-child {
@@ -495,31 +512,17 @@ onMounted(() => {
 }
 
 .stat-num {
-  font-size: 32px;
-  font-weight: bold;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.3px;
+  font-variant-numeric: tabular-nums;
 }
 
 .stat-label {
-  font-size: 14px;
-  color: #909399;
-  margin-top: 4px;
-}
-
-.toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-
-.toolbar .section-title {
-  margin-bottom: 0;
-}
-
-.manage-toolbar {
-  display: flex;
-  gap: 12px;
-  align-items: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 6px;
 }
 
 .detail-toolbar {

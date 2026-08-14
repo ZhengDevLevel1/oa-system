@@ -79,7 +79,7 @@ public class FileController {
         }
         UserContextHolder.set(UserContextHolder.fromHeaders(userId, null, role, position, companyId, deptId));
         try {
-            DataScope scope = dataScopeHelper.computeScope(uid, role, position, cid, did);
+            DataScope scope = dataScopeHelper.computeScopeByMenu(uid, role, did, "file_manage");
             return Result.ok(fileService.listManage(uid, scope, keyword, page, size));
         } finally {
             UserContextHolder.clear();
@@ -118,7 +118,7 @@ public class FileController {
         }
         UserContextHolder.set(UserContextHolder.fromHeaders(userId, null, role, position, companyId, deptId));
         try {
-            DataScope scope = dataScopeHelper.computeScope(uid, role, position, cid, did);
+            DataScope scope = dataScopeHelper.computeScopeByMenu(uid, role, did, "file_manage");
             fileService.deleteFile(id, uid, scope);
             return Result.ok();
         } finally {

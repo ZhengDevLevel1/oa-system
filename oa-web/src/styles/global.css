@@ -1,4 +1,51 @@
-/* 全局样式 */
+/* ============================================
+   企业分布式协同办公系统 - 全局设计系统
+   视觉标准：一线银行企业版
+   ============================================ */
+
+:root {
+  /* 品牌主色 - 银行级深蓝 */
+  --brand-primary: #15457c;
+  --brand-primary-hover: #1a5a9e;
+  --brand-primary-light: #e8f1fb;
+  --brand-accent: #c8a45c;
+
+  /* 功能色 */
+  --color-success: #1a8a5a;
+  --color-warning: #c8801f;
+  --color-danger: #c0392b;
+  --color-info: #5a7a9c;
+
+  /* 中性色阶 */
+  --text-primary: #1f2733;
+  --text-regular: #4a5568;
+  --text-secondary: #6b7785;
+  --text-placeholder: #98a2b3;
+
+  --border-base: #e3e8ef;
+  --border-light: #eef1f5;
+  --border-lighter: #f4f6f9;
+
+  /* 背景层 */
+  --bg-page: #f3f5f9;
+  --bg-card: #ffffff;
+  --bg-hover: #f7f9fc;
+  --bg-overlay: rgba(21, 69, 124, 0.04);
+
+  /* 阴影 - 柔和有层次 */
+  --shadow-xs: 0 1px 2px rgba(31, 39, 51, 0.04);
+  --shadow-sm: 0 1px 3px rgba(31, 39, 51, 0.06), 0 1px 2px rgba(31, 39, 51, 0.04);
+  --shadow-md: 0 4px 12px rgba(31, 39, 51, 0.08);
+  --shadow-lg: 0 8px 24px rgba(31, 39, 51, 0.10);
+  --shadow-brand: 0 8px 24px rgba(21, 69, 124, 0.16);
+
+  /* 圆角 */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -7,7 +54,8 @@
 
 html, body, #app {
   height: 100%;
-  background-color: #f0f2f5;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
 }
 
 a {
@@ -15,62 +63,398 @@ a {
   color: inherit;
 }
 
-/* 滚动条样式 */
+/* 滚动条 - 精致细窄 */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #c0c4cc;
-  border-radius: 3px;
+  background: #cfd6e0;
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #b3bcc9;
+  background-clip: padding-box;
+  border: 2px solid transparent;
 }
 
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 
-/* 页面容器 */
+/* 页面容器 - 卡片化 */
 .page-container {
   padding: 20px;
-  background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-light);
 }
 
-/* 统计卡片 */
+/* 居中表单容器 - 用于"发起审批/发送通知"等单列表单页，避免右侧大片留白 */
+.form-center {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+/* 双栏表单容器 - 宽屏下左表单右说明，窄屏堆叠 */
+.form-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+@media (max-width: 992px) {
+  .form-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 页面标题 */
+.page-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: 0.2px;
+}
+
+.page-title::before {
+  content: '';
+  width: 4px;
+  height: 18px;
+  background: var(--brand-primary);
+  border-radius: 2px;
+}
+
+/* 区块标题 */
+.section-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 14px;
+  letter-spacing: 0.2px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.section-header .section-title {
+  margin-bottom: 0;
+}
+
+/* 工具栏 */
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.toolbar-left,
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.toolbar .label {
+  font-size: 13px;
+  color: var(--text-regular);
+  font-weight: 500;
+}
+
+/* 统计卡片 - 企业级精致 */
 .stat-card {
-  background: #fff;
-  border-radius: 8px;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
   padding: 20px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-  transition: all 0.3s;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-light);
+  transition: all 0.25s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--brand-primary);
+  opacity: 0.8;
 }
 
 .stat-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--brand-primary-light);
 }
 
 .stat-card .stat-icon {
-  font-size: 48px;
-  width: 60px;
-  height: 60px;
+  font-size: 40px;
+  width: 52px;
+  height: 52px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 12px;
-  margin-bottom: 12px;
+  border-radius: var(--radius-md);
+  margin-bottom: 14px;
 }
 
 .stat-card .stat-value {
-  font-size: 28px;
-  font-weight: bold;
-  color: #303133;
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.2;
+  letter-spacing: 0.3px;
 }
 
 .stat-card .stat-label {
-  font-size: 14px;
-  color: #909399;
+  font-size: 13px;
+  color: var(--text-secondary);
   margin-top: 4px;
+}
+
+/* Element Plus 主色调对企业级深蓝 */
+.el-button--primary {
+  --el-button-bg-color: var(--brand-primary);
+  --el-button-border-color: var(--brand-primary);
+  --el-button-hover-bg-color: var(--brand-primary-hover);
+  --el-button-hover-border-color: var(--brand-primary-hover);
+  --el-button-active-bg-color: var(--brand-primary);
+  --el-button-active-border-color: var(--brand-primary);
+}
+
+/* 链接色统一为品牌色 */
+.el-link.el-link--primary {
+  --el-link-text-color: var(--brand-primary);
+  --el-link-hover-text-color: var(--brand-primary-hover);
+}
+
+/* 标签样式微调 */
+.el-tag {
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+}
+
+/* 表格优化 */
+.el-table {
+  --el-table-border-color: var(--border-light);
+  --el-table-header-bg-color: #f7f9fc;
+  --el-table-header-text-color: var(--text-regular);
+  --el-table-row-hover-bg-color: var(--bg-hover);
+}
+
+.el-table th.el-table__cell {
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.2px;
+}
+
+.el-table .el-table__cell {
+  font-size: 13px;
+}
+
+/* 卡片圆角统一 */
+.el-card {
+  border-radius: var(--radius-lg);
+  border-color: var(--border-light);
+}
+
+/* 输入框圆角 */
+.el-input__wrapper,
+.el-textarea__inner {
+  border-radius: var(--radius-md);
+}
+
+/* 对话框 */
+.el-dialog {
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+
+.el-dialog__header {
+  border-bottom: 1px solid var(--border-light);
+  margin-right: 0;
+  padding: 18px 24px;
+}
+
+.el-dialog__title {
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--text-primary);
+}
+
+.el-dialog__body {
+  padding: 24px;
+}
+
+.el-dialog__footer {
+  border-top: 1px solid var(--border-light);
+  padding: 14px 24px;
+}
+
+/* ============================================
+   防换行与列宽优化
+   ============================================ */
+
+/* 表头强制单行，避免列名换行 */
+.el-table th.el-table__cell .cell {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 表格单元格默认单行（内容列可用 show-overflow-tooltip 接管） */
+.el-table td.el-table__cell .cell {
+  white-space: nowrap;
+}
+
+/* 操作列允许换行（多个按钮时更紧凑） */
+.el-table .el-table__cell .cell.el-tooltip {
+  white-space: nowrap;
+}
+
+/* 按钮文字不换行 */
+.el-button {
+  white-space: nowrap;
+}
+
+/* 按钮组内间距统一 */
+.el-button + .el-button {
+  margin-left: 8px;
+}
+
+/* 表单标签不换行，避免"审批类型"等被截断 */
+.el-form-item__label {
+  white-space: nowrap;
+}
+
+/* 标签/徽章不换行 */
+.el-tag {
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  max-width: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* 菜单项文字不换行 */
+.el-menu-item span {
+  white-space: nowrap;
+}
+
+/* 面包屑不换行 */
+.el-breadcrumb {
+  white-space: nowrap;
+}
+
+/* 分页组件不换行 */
+.el-pagination {
+  white-space: nowrap;
+  flex-wrap: wrap;
+}
+
+/* 工具栏标签不换行 */
+.toolbar .label {
+  white-space: nowrap;
+}
+
+/* 树节点不换行 */
+.el-tree-node__label {
+  white-space: nowrap;
+}
+
+/* ============================================
+   表格列宽微调 - 让列分布更均匀
+   ============================================ */
+
+/* 表格整体字号略小，腾出空间 */
+.el-table .el-table__cell {
+  padding: 10px 12px;
+}
+
+.el-table th.el-table__cell {
+  padding: 12px 12px;
+}
+
+/* 操作列按钮紧凑 */
+.el-table .el-button.is-text,
+.el-table .el-button.is-link {
+  padding: 0 6px;
+  height: auto;
+}
+
+/* 选项卡间距优化 */
+.el-tabs__nav-wrap::after {
+  background-color: var(--border-light);
+}
+
+.el-tabs__item {
+  font-weight: 500;
+  padding: 0 18px;
+}
+
+/* 对话框表单标签宽度统一 */
+.el-dialog .el-form-item__label {
+  letter-spacing: 0.2px;
+}
+
+/* ============================================
+   表格铺满容器，右侧不留大片空白
+   ============================================ */
+.el-table {
+  width: 100% !important;
+}
+
+/* ============================================
+   分页中文显示保障
+   ============================================ */
+.el-pagination .el-pagination__total {
+  white-space: nowrap;
+}
+
+/* 分页右对齐，紧凑布局 */
+.el-pagination {
+  --el-pagination-button-bg-color: transparent;
+}
+
+/* ============================================
+   工具栏紧凑布局
+   ============================================ */
+.toolbar {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.toolbar .toolbar-left,
+.toolbar .toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ============================================
+   页面容器间距离优化
+   ============================================ */
+.page-container + .page-container {
+  margin-top: 16px;
 }

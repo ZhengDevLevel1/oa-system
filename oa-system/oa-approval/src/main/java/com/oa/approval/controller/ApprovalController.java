@@ -77,9 +77,8 @@ public class ApprovalController {
 
         UserContextHolder.set(UserContextHolder.fromHeaders(userId, null, role, position, companyId, deptId));
         try {
-            DataScope scope = dataScopeHelper.computeScope(
-                    UserContextHolder.getUserId(), role, position,
-                    UserContextHolder.getCompanyId(), UserContextHolder.getDeptId());
+            DataScope scope = dataScopeHelper.computeScopeByMenu(
+                    UserContextHolder.getUserId(), role, UserContextHolder.getDeptId(), "approval_manage");
             return Result.ok(approvalService.getManageApprovals(page, size, status, scope));
         } finally {
             UserContextHolder.clear();
@@ -99,9 +98,8 @@ public class ApprovalController {
                                          @RequestHeader(value = "X-User-DeptId", required = false) String deptId) {
         UserContextHolder.set(UserContextHolder.fromHeaders(userId, null, role, position, companyId, deptId));
         try {
-            DataScope scope = dataScopeHelper.computeScope(
-                    UserContextHolder.getUserId(), role, position,
-                    UserContextHolder.getCompanyId(), UserContextHolder.getDeptId());
+            DataScope scope = dataScopeHelper.computeScopeByMenu(
+                    UserContextHolder.getUserId(), role, UserContextHolder.getDeptId(), "approval_manage");
 
             Approval approval = approvalService.getApprovalById(id);
             if (approval == null) {
